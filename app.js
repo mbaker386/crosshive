@@ -7,9 +7,9 @@ const POINTS = 10; // every question, all or nothing
 // Labels go by the share of questions answered.
 const LABELS = [[0, 'Just hatched'], [.2, 'Abuzz'], [.4, 'Busy bee'], [.6, 'Making honey'], [.8, 'Pure gold'], [.9, 'Hive mind'], [1, 'Bee’s knees']];
 // Today's round is the same for everyone and can be played once a day. It is
-// Medium on weekdays and Hard on weekends, by the date on the player's device.
+// Easy Monday to Thursday, Medium Friday and Saturday, Hard Sunday, by the date on the player's device.
 const DAILY = { n: 10, time: 30, letters: 'swap' };
-const dailyLevel = day => [0, 6].includes(new Date(day + 'T12:00').getDay()) ? 'hard' : 'medium';
+const dailyLevel = day => ['hard', 'easy', 'easy', 'easy', 'easy', 'medium', 'medium'][new Date(day + 'T12:00').getDay()];
 
 /* ---------- saved on this device ----------
    The keys still start with the game's first name, so nothing saved is lost. */
