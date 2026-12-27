@@ -1,14 +1,14 @@
 {
   "name": "CrossHive",
   "short_name": "CrossHive",
-  "description": "Seven letters, one category, four letters or more.",
+  "description": "Seven letters, one clue, four letters or more.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#3b3a8c",
-  "theme_color": "#3b3a8c",
+  "background_color": "#201b49",
+  "theme_color": "#201b49",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

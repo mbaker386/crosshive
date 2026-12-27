@@ -56,24 +56,45 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const HUES = [285, 325, 0, 30, 150, 185, 225, 255, 305, 345];
 const hue = i => document.documentElement.style.setProperty('--h', HUES[i % HUES.length]);
 
-const demo = [...'CLUSTER'].map((c, i) => disc($('demo'), c, i, 'span'));
-function demoSwap() { // the home screen quietly shows the one-new-letter rule
-  if ($('home').hidden || document.hidden || !$('themes').hidden) return;
-  const k = 1 + Math.floor(Math.random() * 6), out = demo[k], old = demo[0];
-  const spare = [...'HIVEDAMPNGOBYS'].filter(c => !demo.some(d => d.dataset.ch === c)), inn = spare[Math.floor(Math.random() * spare.length)];
-  out.classList.add('gone');
-  setTimeout(() => {
-    place(old, k); demo[k] = old; out.classList.add('new'); out.classList.remove('gone'); out.textContent = out.dataset.ch = inn; place(out, 0); demo[0] = out;
-    out.offsetWidth; out.classList.remove('new');
-  }, 350);
+/* The logo plays a tiny round by the real rules. Each step names the letter
+   that arrives in the center, the one that leaves, and the word then spelled;
+   after the sixth step the ring is back where it began. */
+const LOGO = [['I', 'Y', 'HIVE'], ['C', 'S', 'CHOIR'], ['S', 'V', 'HEROICS'], ['N', 'I', 'HERON'], ['Y', 'C', 'HONEY'], ['V', 'N', 'SHOVE']];
+const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const logo = [...'IVHSOER'].map((c, i) => disc($('logo'), c, i, 'span')), trace = $('logo').querySelector('.trace'), logoArc = $('logo').querySelector('.left');
+let logoRun = 0, logoStep = 0;
+if (!calmMotion) logo.forEach(d => d.classList.add('seed'));
+const traceTo = n => trace.setAttribute('d', [...LOGO[logoStep][2]].slice(0, n).map((c, k) => { const [x, y] = spot(logo.findIndex(d => d.dataset.ch === c)); return (k ? 'L' : 'M') + (50 + x).toFixed(1) + ' ' + (50 + y).toFixed(1); }).join(''));
+const light = c => logo.find(d => d.dataset.ch === c).classList.add('lit');
+function runClock(ms) { logoArc.style.transition = 'none'; logoArc.style.strokeDashoffset = 0; logoArc.getBoundingClientRect(); logoArc.style.transition = `stroke-dashoffset ${ms}ms linear`; logoArc.style.strokeDashoffset = -100; }
+async function playLogo() {
+  const me = ++logoRun, on = () => me === logoRun && !$('home').hidden && !document.hidden;
+  const clear = () => { logo.forEach(d => d.classList.remove('lit')); trace.style.opacity = 0; };
+  if (calmMotion) { [...LOGO[0][2]].forEach(light); traceTo(4); return; }
+  clear(); await wait(120); if (!on()) return;
+  if (logo.some(d => d.classList.contains('seed'))) { for (const d of logo) { d.classList.remove('seed'); await wait(75); } await wait(500); }
+  while (on()) {
+    const w = LOGO[logoStep][2];
+    runClock(900 + w.length * 300 + 1700);
+    await wait(900); if (!on()) return;
+    trace.style.transition = 'none'; trace.style.opacity = 1; trace.setAttribute('d', '');
+    for (let k = 1; k <= w.length; k++) { light(w[k - 1]); traceTo(k); await wait(300); if (!on()) return; }
+    trace.style.transition = '';
+    await wait(1700); if (!on()) return;
+    clear(); await wait(450); if (!on()) return;
+    const next = (logoStep + 1) % LOGO.length, [inn, out] = LOGO[next], k = logo.findIndex(d => d.dataset.ch === out), el = logo[k];
+    el.classList.add('gone'); await wait(380);
+    logo[k] = logo[0]; place(logo[k], k); logo[0] = el; el.classList.add('new'); el.classList.remove('gone'); el.textContent = el.dataset.ch = inn; place(el, 0);
+    el.getBoundingClientRect(); el.classList.remove('new'); logoStep = next;
+  }
 }
-if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(demoSwap, 2600);
 
 /* ---------- a round ----------
    G is everything about the round in play, as plain data, so it can be saved
    and resumed if the phone drops the app from memory. G.tiles lists the seven
    tiles by position, center first; G.typed lists the ids of the tiles used. */
 let G = null, running = false, busy = false, last = 0, ticked = 0, raf = 0, els = new Map();
+const cap = w => w[0].toUpperCase() + w.slice(1);
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const Q = () => G.qs[G.i], C = () => BYNAME.get(Q().cat);
 const save = () => G.daily ? store.set('daily7', { date: G.daily, round: G }) : store.set('round4', G);
@@ -81,13 +102,17 @@ const todays = () => { const d = store.get('daily7', null); return d && d.date =
 const tile = id => G.tiles.find(t => t.id === id);
 const word = () => G.typed.map(id => tile(id).ch).join('');
 
-function show(id) { for (const s of ['home', 'game', 'end']) $(s).hidden = s !== id; if (id !== 'game') $('kb').blur(); scrollTo(0, 0); if (id === 'home') home(); }
+function show(id) { for (const s of ['home', 'options', 'game', 'end']) $(s).hidden = s !== id; document.body.classList.toggle('calm', id === 'home' || id === 'options'); if (id !== 'game') $('kb').blur(); scrollTo(0, 0); if (id === 'home') home(); }
+const sub = (id, text) => $(id).querySelector('small').textContent = text;
 function home() {
   hue(0);
   const free = store.get('round4', null), d = todays();
-  $('resume').hidden = !free;
-  $('play').className = free ? 'quiet' : 'big'; $('play').textContent = free ? 'New round' : 'Play';
-  $('daily').textContent = !d ? 'Today’s round' : d.round ? 'Resume today’s round' : `Today’s round: ${d.result.score}, ${label(d.result).name}`;
+  $('resume').hidden = !free; $('home').classList.toggle('resumable', !!free);
+  if (free) sub('resume', `Clue ${Math.min(free.log.length + 1, free.qs.length)} of ${free.qs.length}, ${free.score} points`);
+  $('play').className = free ? 'line' : 'main'; $('play').firstChild.textContent = free ? 'New Round' : 'Play';
+  sub('play', [prefs.theme === '?' ? 'Surprise theme' : prefs.theme || 'Variety', cap(prefs.level), prefs.time ? prefs.time + ' seconds' : 'No timer'].join(', '));
+  sub('daily', !d ? `${cap(dailyLevel(today()))}, ${DAILY.n} clues, ${DAILY.time} seconds` : d.round ? `Resume at clue ${Math.min(d.round.log.length + 1, DAILY.n)} of ${DAILY.n}` : `${d.result.score} points, ${label(d.result).name}`);
+  playLogo();
 }
 const shuffled = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.floor(Math.random() * i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function deal(q) { // seven fresh tiles, center letter first
@@ -96,7 +121,7 @@ function deal(q) { // seven fresh tiles, center letter first
 }
 function start(daily) {
   const d = daily && todays();
-  if (d) return d.round ? resume(d.round) : results(d.result);
+  if (d && (d.result || known(d.round))) return d.round ? resume(d.round) : results(d.result);
   const seen = store.get('seen', []);
   const theme = daily ? null : prefs.theme === '?' ? BANK.themes[Math.floor(Math.random() * BANK.themes.length)] : prefs.theme || null;
   const opts = daily ? { ...DAILY, level: dailyLevel(today()) } : { n: prefs.len, level: prefs.level, letters: prefs.letters, theme, seen: new Set(seen) };
@@ -107,7 +132,8 @@ function start(daily) {
   G.left = G.time * 1000; G.tiles = deal(qs[0]);
   draw(); show('game'); ask();
 }
-function resume(g) { if (!g || g.qs.some(q => !BYNAME.get(q.cat)?.all.has(q.target))) return home(); G = g; draw(); show('game'); ask(); }
+const known = g => g.qs.every(q => BYNAME.get(q.cat)?.all.has(q.target));
+function resume(g) { if (!g || !known(g)) return home(); G = g; draw(); show('game'); ask(); }
 function draw() {
   $('ring').querySelectorAll('.disc').forEach(e => e.remove()); els = new Map();
   G.tiles.forEach(tileButton);
@@ -238,7 +264,7 @@ async function next() {
   await wait(420);
   if (live() && !$('game').hidden) $('paused').hidden ? ask() : (busy = false);
 }
-const title = g => g.daily ? `Today’s round, ${g.level}` : `${g.theme || 'Variety'}, ${g.level}`;
+const title = g => g.daily ? `Today’s Round, ${g.level}` : `${g.theme || 'Variety'}, ${g.level}`;
 function label(r) {
   const n = r.log.length, at = LABELS.findLastIndex(l => r.right >= l[0] * n - 1e-9), next = LABELS[at + 1];
   return { at, name: LABELS[at][1], next: next && { name: next[1], pts: (Math.ceil(next[0] * n - 1e-9) - r.right) * POINTS } };
@@ -290,13 +316,13 @@ function seg(host, opts, k) {
   });
   segs.push(draw);
 }
-function settings() { segs.forEach(d => d()); savePrefs(); $('theme').firstChild.textContent = prefs.theme === '?' ? 'Surprise us' : prefs.theme || 'Variety'; [...$('themeList').children].forEach(b => b.setAttribute('aria-checked', b.value === prefs.theme)); }
+function settings() { segs.forEach(d => d()); savePrefs(); $('noteMode').textContent = prefs.letters === 'new' ? 'Seven fresh letters for every clue.' : 'One letter changes after each clue.'; $('theme').firstChild.textContent = prefs.theme === '?' ? 'Surprise us' : prefs.theme || 'Variety'; [...$('themeList').children].forEach(b => b.setAttribute('aria-checked', b.value === prefs.theme)); }
 for (const [v, label] of [['', 'Variety'], ['?', 'Surprise us'], ...BANK.themes.map(t => [t, t])]) {
   const b = document.createElement('button'); b.value = v; b.textContent = label; b.setAttribute('role', 'radio');
   b.onclick = () => { prefs.theme = v; settings(); $('themes').hidden = true; $('theme').focus({ preventScroll: true }); };
   $('themeList').append(b);
 }
-seg($('segMode'), MODES, 'letters'); seg($('segLevel'), LEVELS, 'level'); seg($('segTime'), TIMES, 'time'); seg($('segLen'), LENS, 'len');
+seg($('segMode'), MODES, 'letters'); seg($('segLevel'), LEVELS, 'level'); seg($('segTime'), TIMES, 'time'); seg($('segLen'), LENS, 'len'); seg($('segSound'), [[true, 'On'], [false, 'Off']], 'sound');
 if (!MODES.some(m => m[0] === prefs.letters)) prefs.letters = 'swap';
 if (prefs.theme && prefs.theme !== '?' && !BANK.themes.includes(prefs.theme)) prefs.theme = '';
 settings();
@@ -308,10 +334,12 @@ $('daily').onclick = () => start(true);
 $('again').onclick = () => start(false);
 $('resume').onclick = () => resume(store.get('round4', null));
 $('homeBtn').onclick = () => show('home');
+$('settingsBtn').onclick = () => { show('options'); $('back').focus({ preventScroll: true }); };
+$('back').onclick = $('doneSet').onclick = () => { show('home'); $('settingsBtn').focus({ preventScroll: true }); };
 $('how').onclick = () => $('rules').hidden = false;
 $('closeRules').onclick = () => $('rules').hidden = true;
 $('pause').onclick = pause; $('unpause').onclick = () => { delete $('quit').dataset.sure; unpause(); };
-$('sound').onclick = () => { prefs.sound = !prefs.sound; savePrefs(); soundLabel(); play('bell'); };
+$('sound').onclick = () => { prefs.sound = !prefs.sound; settings(); soundLabel(); play('bell'); };
 $('quit').onclick = () => {
   if (G.daily) { // it cannot be replayed, so ask twice, then score what is done
     if ($('quit').dataset.sure !== G.daily) { $('quit').dataset.sure = G.daily; $('quit').textContent = 'Tap again to end for today'; return; }
@@ -358,7 +386,7 @@ function layout() {
 vv?.addEventListener('resize', layout); vv?.addEventListener('scroll', layout);
 
 const old = store.get('round4', null);
-if (old && old.qs.some(q => !BYNAME.get(q.cat)?.all.has(q.target))) store.set('round4', null); // the bank was edited since
+if (old && !known(old)) store.set('round4', null); // the bank was edited since
 show('home');
 if ('serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
