@@ -1,6 +1,6 @@
 /* Works offline: serves the saved copy at once and fetches a fresh one behind
    it, so an updated file shows up the next time the app is opened. */
-const CACHE = 'crosshive-8';
+const CACHE = 'crosshive-9';
 const FILES = ['./', 'index.html', 'categories.js', 'engine.js', 'app.js', 'gabarito.woff2', 'manifest.webmanifest', 'icons/icon-167.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

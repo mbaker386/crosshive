@@ -232,13 +232,15 @@ function submit() {
     (house[C().name] ??= []).push(w); store.set('house', house); addHouse(C().name, w); right(w, w, true);
   });
 }
-const had = key => G.found.some(f => Engine.same(f.key, key));
+const once = (a, b) => Engine.same(a, b) || Engine.twin(Q().cat, a, b);
+const had = key => G.found.some(f => once(f.key, key));
 // Answers not found yet, well-known ones first, a word and its plural as one.
-function others(list) { const out = []; for (const a of list(C(), Q().letters, Q().ringer)) if (!had(a.key) && !out.some(o => Engine.same(o.key, a.key))) out.push(a); return out; }
+function others(list) { const out = []; for (const a of list(C(), Q().letters, Q().ringer)) if (!had(a.key) && !out.some(o => once(o.key, a.key))) out.push(a); return out; }
 // The bank's last group is loose: accepted when someone thinks of it, but the game never brings it up.
 const likely = (...a) => Engine.accepted(...a).filter(x => x.tier < 4);
 function right(w, key, ruled) {
-  if (had(key)) return wrong(`You already have ${G.found.find(f => Engine.same(f.key, key)).word}`);
+  const dup = G.found.find(f => once(f.key, key));
+  if (dup) return wrong(Engine.same(dup.key, key) ? `You already have ${dup.word}` : `${dup.word} and ${w} count as one`);
   const pan = G.pangram && w.length === Engine.TILES, pts = G.found.length ? 0 : POINTS, bonus = (G.found.length ? EXTRA : 0) + (pan ? PANGRAM : 0);
   G.found.push({ word: w, key, pts, bonus, pan, ruled }); G.score += pts; G.bonus += bonus; G.typed = [];
   play(w.length === Engine.TILES ? 'full' : 'bell');
@@ -259,13 +261,13 @@ function reveal() {
   const f = G.found, got = f.length, pts = got ? POINTS : 0, bonus = f.reduce((n, x) => n + x.bonus, 0), size = f.map(x => x.word).join(', ').length;
   line(); secs(); tally();
   $('entry').innerHTML = got ? `<span style="font-size:${Math.max(.42, Math.min(1, 11 / size))}em">${f.map(x => paint(x.word)).join(', ')}</span>` : `<span class="b">${Q().target}</span>`; $('entry').className = 'off';
-  const pan = G.pangram && Engine.spansRing(C(), Q().letters), work = pan ? 'This pangram would have worked.' : 'This would have worked.';
+  const pan = G.pangram && Engine.spansRing(C(), Q().letters), work = pan ? 'This was the pangram.' : 'This would have worked.';
   $('msg').textContent = got ? `${f.some(x => x.pan) ? 'Pangram!' : 'Yes!'} ${pts} points${bonus ? ` + ${bonus} bonus` : ''}` : G.done.how === 'time' ? `Time’s up. ${work}` : work;
   $('pips').children[G.i].className = pts ? 'ok' : 'no';
   let rest = others(Engine.solutions); if (G.extra) rest = [...rest, ...others(likely).filter(a => !rest.includes(a))];
   if (!got) rest = rest.filter(a => !Engine.same(a.key, Q().target));
   const missed = pan && got && rest.find(a => a.key.length === Engine.TILES), list = rest.filter(a => a !== missed).slice(0, 5).map(a => a.text.toUpperCase());
-  $('also').textContent = [missed ? `Pangram: ${missed.text.toUpperCase()}.` : '', list.length ? `Also on the ring: ${list.join(', ')}` : got && !missed ? got > 1 ? 'You found them all.' : 'That was the only one I had.' : ''].filter(Boolean).join(' ');
+  $('also').textContent = [missed ? `Pangram: ${missed.text.toUpperCase()}.` : '', list.length ? `Also on the ring: ${list.join(', ')}` : got && !missed ? got > 1 ? 'You found them all.' : likely(C(), Q().letters, Q().ringer).some(a => Engine.twin(Q().cat, a.key, f[0].key)) ? '' : 'That was the only one I had.' : ''].filter(Boolean).join(' ');
   $('next').textContent = G.i + 1 === G.qs.length ? 'See your score' : 'Next word';
   $('ctlPlay').hidden = true; $('ctlNext').hidden = false;
 }
