@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- CrossHive. Copyright (c) 2026 Matt Baker. All rights reserved. See LICENSE.txt. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -42,11 +43,11 @@ h1,h2,p,ul{margin:0;padding:0}
    logo is the game in miniature: it spells a word, changes one letter, and
    spells the next. */
 .calm{--bg:oklch(.255 .085 var(--h));--deep:oklch(.32 .095 var(--h));--lift:oklch(.4 .1 var(--h));--soft:oklch(.8 .05 var(--h))}
-#home{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+#home{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .hero{flex:1;display:grid;align-content:center;justify-items:center;gap:clamp(14px,3.4dvh,34px)}
 #home h1{font-size:clamp(44px,14vw,60px);line-height:1;font-weight:700;letter-spacing:-.025em}
-#logo{width:min(74vw,310px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 358px))}
-.resumable #logo{width:min(74vw,310px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 432px))}
+#logo{width:min(74vw,310px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 380px))}
+.resumable #logo{width:min(74vw,310px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 454px))}
 #logo circle{stroke-width:.9;stroke:var(--lift)}#logo .left{stroke:var(--gold);stroke-dashoffset:0}
 #logo .trace{fill:none;stroke:var(--disc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:opacity .4s}
 #logo svg.lines{transform:none}
@@ -61,7 +62,9 @@ h1,h2,p,ul{margin:0;padding:0}
 .menu button:active{transform:scale(.98)}
 .menu .main{background:var(--gold);color:var(--goldink)}
 .menu .line{box-shadow:inset 0 0 0 1.5px var(--soft)}
-.menu .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu .pair button{min-height:52px;border-radius:26px;background:var(--deep);font-weight:600;font-size:18px}
+.menu .trio{display:grid;grid-template-columns:1.24fr .82fr 1fr;gap:9px}.menu .trio button{min-height:52px;border-radius:26px;background:var(--deep);font-weight:600;font-size:17px;white-space:nowrap}
+.menu #aboutBtn{justify-self:center;min-height:44px;margin-top:-6px;padding:0 24px;font-size:16px;font-weight:500;color:var(--soft)}
+@media (max-width:350px){.menu .trio{gap:7px}.menu .trio button{font-size:15.5px}}
 
 #options{gap:0}
 .head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:0 -8px}.head h2{text-align:center;font-size:28px;line-height:1;font-weight:700;letter-spacing:-.015em}
@@ -72,10 +75,14 @@ h1,h2,p,ul{margin:0;padding:0}
 .seg button{min-height:40px;border-radius:20px;font-weight:600;font-size:16px;white-space:nowrap;transition:background-color .2s,color .2s}
 .seg button[aria-checked=true]{background:var(--disc);color:var(--ink)}
 #theme{min-height:48px;border-radius:24px;background:var(--deep);font-weight:600;font-size:17px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.sws{display:grid;gap:2px}.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;padding:4px 0;text-align:left}
+.sw b{display:block;font-weight:600;font-size:16px;line-height:1.25}.sw small{display:block;font-size:14.5px;line-height:1.25;color:var(--soft)}
+.sw i{flex:none;position:relative;width:54px;height:32px;border-radius:16px;background:var(--deep);box-shadow:inset 0 0 0 1.5px var(--lift);transition:background-color .2s}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:transform .2s,background-color .2s}
+.sw[aria-checked=true] i{background:var(--gold);box-shadow:none}.sw[aria-checked=true] i::after{transform:translateX(22px);background:var(--goldink)}
 .sumup{display:contents}
-@media (max-height:760px) and (orientation:portrait){.set{grid-template-columns:5.6em 1fr;align-items:center;gap:4px 8px}.set b{font-size:15.5px;line-height:1.15;padding:0}.set p{grid-column:2}.sets{gap:12px}}
-@media (max-height:760px) and (max-width:340px){.set{grid-template-columns:4.7em 1fr}.seg button{font-size:14px}}
-@media (max-height:640px){.set b,.set p,.fixed{font-size:14px}.set{gap:4px}.sets{gap:8px;padding:6px 0}.seg button{min-height:34px}#theme{min-height:40px}.head h2{font-size:24px}#options .big{min-height:48px}.menu{gap:9px}.menu button{min-height:56px}.menu .pair button{min-height:46px}#home{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}}
+@media (max-width:699px) and (orientation:portrait){.set{grid-template-columns:5.6em 1fr;align-items:center;gap:4px 8px}.set b{font-size:15.5px;line-height:1.15;padding:0}.set p{grid-column:2}.sets{gap:12px}}
+@media (max-width:340px){.set{grid-template-columns:4.7em 1fr}.seg button{font-size:14px}}
+@media (max-height:640px){.set b,.set p,.fixed{font-size:14px}.set{gap:4px}.sets{gap:8px;padding:6px 0}.seg button{min-height:34px}#theme{min-height:40px}.head h2{font-size:24px}#options .big{min-height:48px}.menu{gap:9px}.menu button{min-height:56px}.menu .trio button{min-height:46px}#home{padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}}
 </style>
 <main class="screen" id="home">
   <div class="hero">
@@ -86,7 +93,8 @@ h1,h2,p,ul{margin:0;padding:0}
     <button class="main" id="resume" hidden>Resume<small></small></button>
     <button class="main" id="play"><span>Play</span><small></small></button>
     <button class="line" id="daily"><span>Today’s Round</span><small></small></button>
-    <div class="pair"><button id="how">How to Play</button><button id="settingsBtn">Settings</button></div>
+    <div class="trio"><button id="how">How to Play</button><button id="statsBtn">Stats</button><button id="settingsBtn">Settings</button></div>
+    <button id="aboutBtn">About</button>
   </nav>
 </main>
 
@@ -98,8 +106,13 @@ h1,h2,p,ul{margin:0;padding:0}
     <div class="set"><b id="lm">Letters</b><div class="seg" role="radiogroup" aria-labelledby="lm" id="segMode"></div><p id="noteMode"></p></div>
     <div class="set"><b id="lt">Time for each clue</b><div class="seg" role="radiogroup" aria-labelledby="lt" id="segTime"></div></div>
     <div class="set"><b id="ln">Clues in a round</b><div class="seg" role="radiogroup" aria-labelledby="ln" id="segLen"></div></div>
-    <div class="set"><b id="ls">Sound</b><div class="seg" role="radiogroup" aria-labelledby="ls" id="segSound"></div></div>
-    <p class="fixed">Today’s Round always uses its own settings.</p>
+    <div class="sws">
+      <button class="sw" role="switch" id="swExtra"><span><b>Extra answers</b><small>Keep looking after a right answer, 5 points each</small></span><i></i></button>
+      <button class="sw" role="switch" id="swPan"><span><b>Pangram bonus</b><small>One clue a round has an answer that uses all seven letters, for 10 extra points</small></span><i></i></button>
+      <button class="sw" role="switch" id="swSecs"><span><b>Show seconds</b></span><i></i></button>
+      <button class="sw" role="switch" id="swSound"><span><b>Sound</b></span><i></i></button>
+    </div>
+    <p class="fixed">Today’s Round always uses its own clues, time and scoring.</p>
   </div>
   <button class="big" id="doneSet">Done</button>
 </main>
@@ -110,7 +123,9 @@ h1,h2,p,ul{margin:0;padding:0}
 .top button{width:44px;height:44px;margin-left:-8px;display:grid;place-items:center}
 .pips{flex:1;display:flex;gap:5px}.pips i{flex:1;height:7px;border-radius:4px;background:var(--deep);transition:background-color .4s}
 .pips i.now{background:var(--lift);box-shadow:inset 0 0 0 2px #fff}.pips i.ok{background:var(--gold)}.pips i.no{background:var(--disc);opacity:.45}
-#score{font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right}
+#secs{position:absolute;right:0;top:0;font-weight:800;font-size:8.6cqw;line-height:1;font-variant-numeric:tabular-nums}.hurry #secs{color:var(--gold)}
+#score small{font-size:.72em;color:var(--gold);margin-left:3px}
+#score{white-space:nowrap;font-weight:800;font-size:24px;font-variant-numeric:tabular-nums;min-width:2.2em;text-align:right}
 #cat{font-size:clamp(27px,8.4vw,40px);line-height:1.05;font-weight:800;text-align:center;text-wrap:balance;min-height:2.1em;display:grid;place-items:center;letter-spacing:-.01em}
 #cat.long{font-size:clamp(23px,6.9vw,33px)}
 #entry{min-height:46px;font-size:36px;line-height:46px;font-weight:700;letter-spacing:.05em;text-align:center;white-space:nowrap}
@@ -154,7 +169,7 @@ h1,h2,p,ul{margin:0;padding:0}
   </div>
   <h2 id="cat" aria-live="polite"></h2>
   <div class="mid-col"><div class="answer"><div id="entry"></div><input id="kb" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer"><button id="kbd" aria-label="Show or hide the keyboard"><svg width="30" height="22" viewBox="0 0 30 22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><rect x="1.5" y="1.5" width="27" height="19" rx="4"/><path d="M7 7h.01M12.3 7h.01M17.7 7h.01M23 7h.01M7 11.2h.01M12.3 11.2h.01M17.7 11.2h.01M23 11.2h.01M10 15.6h10"/></svg></button></div><div id="msg" role="status"></div></div>
-  <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="left" id="arc" cx="50" cy="50" r="48" pathLength="100"/></svg></div>
+  <div class="ring" id="ring"><div id="secs" aria-hidden="true" hidden></div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="left" id="arc" cx="50" cy="50" r="48" pathLength="100"/></svg></div>
   <div class="ctl" id="ctlPlay">
     <div class="row"><button id="del">Delete</button><button id="clear">Clear</button><button id="enter">Enter</button></div>
     <div class="row two"><button id="pass">Pass</button></div>
@@ -163,8 +178,11 @@ h1,h2,p,ul{margin:0;padding:0}
 </main>
 
 <style>
-#end{gap:16px}#end h2{font-size:clamp(34px,10vw,46px);line-height:1;font-weight:900;text-align:center;margin-top:8px}
+#end{gap:16px}.after{display:grid;gap:16px}#end h2{font-size:clamp(34px,10vw,46px);line-height:1;font-weight:900;text-align:center;margin-top:8px}
 #total{font-size:clamp(90px,32vw,140px);line-height:.85;font-weight:900;text-align:center;color:var(--gold);letter-spacing:-.04em}
+#total small{display:block;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:0;margin-top:12px}
+#ruled{background:var(--deep);border-radius:22px;padding:16px 18px;display:grid;gap:10px;font-size:17px}#ruled h3{margin:0;font-size:1.12em;font-weight:700}#ruled ul{list-style:none}#ruled .quiet{background:var(--disc);color:var(--ink)}
+#byLevel{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums}#byLevel th{white-space:nowrap;font-weight:600;padding:9px 0;text-align:left}#byLevel td,#byLevel th[scope=col]{text-align:right;width:21%}#byLevel td{font-weight:700}#byLevel .knees td{font-size:28px;font-weight:800;color:var(--gold)}#byLevel tr+tr>*{border-top:1.5px solid var(--lift)}
 #sum{text-align:center;font-size:19px;text-wrap:balance}
 #ladder{display:flex;justify-content:center;gap:9px}#ladder i{width:15px;height:15px;border-radius:50%;background:var(--deep)}#ladder .on{background:var(--gold)}#ladder i:last-child{width:19px;height:19px;margin:-2px 0;background:none;border:4px solid var(--deep)}#ladder .on:last-child{border-color:var(--gold)}
 #log{list-style:none;display:grid;gap:0}
@@ -176,11 +194,13 @@ h1,h2,p,ul{margin:0;padding:0}
 .sheet{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;overflow:auto}
 .sheet>div{width:100%;max-width:440px;margin:auto;padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);display:grid;gap:14px}
 .sheet h2{font-size:38px;line-height:1;font-weight:700;letter-spacing:-.02em}.sheet h3{font-size:21px;line-height:1.1;font-weight:700;margin:8px 0 -6px}
+.fine{font-size:.9em;color:var(--soft,#fff)}.sheet p b{font-weight:700}
 .pts{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:18px}.pts b{text-align:right;color:var(--gold);font-weight:800;font-size:20px}
 </style>
 <main class="screen" id="end" hidden>
   <div class="sumup"><h2 id="rank"></h2><div id="total"></div><div id="ladder" aria-hidden="true"></div><p id="sum"></p></div>
-  <ul id="log"></ul>
+  <div class="after"><section id="ruled" hidden><h3>Answers you counted</h3><ul id="ruledList"></ul><p>Think the game should know them?</p><button class="quiet" id="send">Send to Matt</button></section>
+  <ul id="log"></ul></div>
   <div class="go"><button class="big" id="again">Play again</button><div class="two"><button class="quiet" id="share">Share</button><button class="quiet" id="homeBtn">Home</button></div></div>
 </main>
 
@@ -193,13 +213,18 @@ h1,h2,p,ul{margin:0;padding:0}
   <p>Read the clue, then spell an answer that fits it by tapping the letters or typing. Most clues have many possible answers, so let the letters guide you.</p>
   <p>Every answer uses the large letter in the center. Answers have four to seven letters, and you can use each letter only once.</p>
   <p>After each clue, one letter leaves the ring and a new one takes the center. Tap Pass if you’re stuck, and you’ll see an answer that would have worked.</p>
+  <h3>Time</h3>
+  <p>Each clue has its own clock. The line around the letters runs down, the last five seconds tick, and then the clue is over. Time you don’t use doesn’t carry over. You can change the time or turn it off in Settings.</p>
   <h3>Scoring</h3>
-  <p>Every right answer is worth 10 points, however long it takes. A miss or a pass is worth nothing.</p>
+  <p>Every right answer is worth 10 points, however long or quick it is. A miss or a pass is worth nothing. Your title depends on how many clues you get right:</p>
   <div class="pts"><span>Just hatched</span><b>0%</b><span>Abuzz</span><b>20%</b><span>Busy bee</span><b>40%</b><span>Making honey</span><b>60%</b><span>Pure gold</span><b>80%</b><span>Hive mind</span><b>90%</b><span>Bee’s knees</span><b>100%</b></div>
+  <h3>Bonus points</h3>
+  <p>Settings has two bonuses, both off until you turn them on. With <b>Extra answers</b>, the clock keeps running after a right answer if there’s another one to find, and each is worth 5 points. A word and its plural count once.</p>
+  <p>With <b>Pangram bonus</b>, one clue in every round has an answer that uses all seven letters. Find it for 10 extra points. Bonus points are shown beside your score and don’t change your title.</p>
   <h3>Today’s Round</h3>
-  <p>Everyone gets the same ten clues, at 30 seconds each, and you can play it once a day. It’s Easy from Monday to Thursday, Medium on Friday and Saturday, and Hard on Sunday.</p>
+  <p>Everyone gets the same ten clues, at 30 seconds each, and you can play it once a day. It’s Easy from Monday to Thursday, Medium on Friday and Saturday, and Hard on Sunday. It has no bonuses.</p>
   <h3>Count it</h3>
-  <p>If the game doesn’t know an answer you’re sure about, tap Count it. The group is the judge, and the game remembers your ruling. Today’s Round goes by the list alone, so that scores compare fairly.</p>
+  <p>If the game doesn’t know an answer you’re sure about, tap Count it. The group is the judge, and the game remembers your ruling. At the end of the round you can send those words to Matt. Today’s Round goes by the list alone, so that scores compare fairly.</p>
   <button class="big" id="closeRules">Got it</button>
 </div></div>
 
@@ -207,6 +232,21 @@ h1,h2,p,ul{margin:0;padding:0}
 #themeList{display:grid;gap:8px}#themeList button{min-height:46px;border-radius:23px;background:var(--deep);font-weight:600;font-size:18px;text-align:left;padding:0 20px}
 #themeList button[aria-checked=true]{background:var(--disc);color:var(--ink)}
 </style>
+<div class="sheet" id="stats" role="dialog" aria-label="Stats" hidden><div>
+  <h2>Stats</h2><table id="byLevel"></table><div class="pts" id="others"></div>
+  <p class="fine">These are kept only on this device. Today’s Round counts at its own level.</p>
+  <button class="big" id="closeStats">Done</button>
+</div></div>
+<div class="sheet" id="about" role="dialog" aria-label="About" hidden><div>
+  <h2>About</h2>
+  <p>CrossHive was created by Matt Baker. It’s free to play.</p>
+  <h3>Copyright</h3>
+  <p>© 2026 Matt Baker. All rights reserved.</p>
+  <p>You may play CrossHive for your own enjoyment, and you’re welcome to share the link. Without Matt Baker’s written permission, you may not modify it, copy or distribute it or any part of it, or sell it or profit from it in any way.</p>
+  <h3>Credits</h3>
+  <p class="fine">The typeface is Gabarito, used under the SIL Open Font License. Some accepted answers come from WordNet, © Princeton University, and the CMU Pronouncing Dictionary, © Carnegie Mellon University. Their own licenses apply to them. CrossHive is not affiliated with any other game or publisher.</p>
+  <button class="big" id="closeAbout">Done</button>
+</div></div>
 <div class="sheet" id="themes" role="dialog" aria-label="Theme" hidden><div><h2>Theme</h2><div id="themeList" role="radiogroup" aria-label="Theme"></div></div></div>
 
 <style>
@@ -215,8 +255,8 @@ h1,h2,p,ul{margin:0;padding:0}
   body{font-size:21px}.screen{max-width:700px;padding-top:calc(env(safe-area-inset-top) + 24px);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
   .big{min-height:72px;border-radius:36px;font-size:27px}.quiet{min-height:62px;border-radius:31px;font-size:22px}
   .seg{border-radius:32px}.seg button{min-height:54px;border-radius:27px;font-size:21px}#theme{min-height:62px;border-radius:31px;font-size:22px;padding:0 26px}
-  #home{padding-bottom:calc(env(safe-area-inset-bottom) + 6dvh)}#home h1{font-size:92px}#logo,.resumable #logo{width:min(62vw,46dvh,500px)}
-  .menu{max-width:460px;gap:16px}.menu button{min-height:80px;border-radius:40px;font-size:27px}.menu small{font-size:18px}.menu .pair{gap:16px}.menu .pair button{min-height:66px;border-radius:33px;font-size:23px}
+  #home{padding-bottom:calc(env(safe-area-inset-bottom) + 2dvh)}#home h1{font-size:92px}#logo,.resumable #logo{width:min(62vw,46dvh,500px)}
+  .menu{max-width:460px;gap:16px}.menu button{min-height:80px;border-radius:40px;font-size:27px}.menu small{font-size:18px}.menu .trio{gap:13px}.menu .trio button{min-height:66px;border-radius:33px;font-size:22px}.menu #aboutBtn{font-size:20px;min-height:52px}.sw{min-height:66px}.sw b{font-size:21px}.sw small{font-size:18px}.sw i{width:68px;height:40px;border-radius:20px}.sw i::after{width:32px;height:32px}.sw[aria-checked=true] i::after{transform:translateX(28px)}#byLevel{font-size:22px}#byLevel .knees td{font-size:36px}#ruled{font-size:22px}
   .head{grid-template-columns:56px 1fr 56px}.head button{width:56px;height:56px}.head h2{font-size:40px}.sets{max-width:560px}.set{gap:10px}.set b{font-size:21px}.set p,.fixed{font-size:19px}#options .big{max-width:560px;margin:0 auto}.sheet h3{font-size:27px}
   .top{min-height:56px;gap:22px}.top button{width:56px;height:56px}.top svg{width:30px;height:30px}.pips i{height:11px;border-radius:6px}#score{font-size:36px}
   #cat{font-size:58px}#cat.long{font-size:50px}#entry{font-size:58px;line-height:72px;min-height:72px}#entry .ph{font-size:32px}#entry::after{height:52px;width:4px;vertical-align:-7px}
@@ -235,7 +275,7 @@ h1,h2,p,ul{margin:0;padding:0}
   .sumup{display:grid;gap:20px;justify-items:center;align-content:center}
   #options{max-width:760px}.sets{max-width:none;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}.fixed{grid-column:1/-1;text-align:center}
   #home{padding-bottom:14px}#home h1{font-size:min(7.4vw,14dvh,92px)}#logo,.resumable #logo{width:min(38vw,56dvh,460px)}
-  #end{grid-template-rows:1fr auto;align-items:start}#end .sumup{position:sticky;top:24px;grid-row:1/3;align-self:center}#total{font-size:min(17vw,30dvh)}
+  #end{grid-template-rows:1fr auto;align-items:start}.after{align-content:start}#end .sumup{position:sticky;top:24px;grid-row:1/3;align-self:center}#total{font-size:min(17vw,30dvh)}
   #game{display:grid;grid-template:"top top" auto "cat ring" 1fr "ans ring" auto "ctl ring" auto / 1fr 1fr;column-gap:5vw;align-items:center}
   .top{grid-area:top}#cat{grid-area:cat}#game .mid-col{grid-area:ans}.ctl{grid-area:ctl}
   #game .ring{grid-area:ring;width:min(44vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 96px),620px)}

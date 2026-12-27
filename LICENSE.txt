@@ -1,0 +1,30 @@
+CrossHive
+Copyright (c) 2026 Matt Baker. All rights reserved.
+
+You may play CrossHive for your own enjoyment at the address where Matt Baker
+makes it available, and install it on your own devices from there. You're
+welcome to share the link to that address.
+
+Without Matt Baker's prior written permission, you may not:
+
+  - modify the game or make other works based on it;
+  - copy, republish, host or distribute the game or any part of it, including
+    its clues, answers, code and artwork; or
+  - sell the game, charge for it, put advertising on it, or otherwise profit
+    from it in any way.
+
+The game is provided "as is", without warranty of any kind.
+
+To ask for permission, contact Matt Baker.
+
+Third-party material
+--------------------
+These parts belong to others, and their own terms apply to them:
+
+  - The typeface Gabarito (gabarito.woff2), Copyright 2023 The Gabarito
+    Project Authors (https://github.com/naipefoundry/gabarito), licensed
+    under the SIL Open Font License 1.1: https://openfontlicense.org
+  - Some accepted answers were drawn from WordNet, Copyright Princeton
+    University. License: https://wordnet.princeton.edu/license-and-commercial-use
+  - Sound-alike words were drawn from the CMU Pronouncing Dictionary, Copyright
+    Carnegie Mellon University: http://www.speech.cs.cmu.edu/cgi-bin/cmudict

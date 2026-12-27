@@ -1,4 +1,6 @@
-/* CrossHive's puzzle engine: reads the bank, builds rounds, checks answers.
+/* CrossHive. Copyright (c) 2026 Matt Baker. All rights reserved. See LICENSE.txt.
+
+   The puzzle engine: reads the bank, builds rounds, checks answers.
 
    The ring is seven different letters and each is used at most once, so only
    answers whose letters are all different can be played. A set of letters is a
@@ -70,16 +72,30 @@
     return v >= 2 && v <= 4 && awkward <= 2 && rare <= 1 && distinct(letters) && (!letters.includes('Q') || letters.includes('U'));
   }
 
+  // The seven-letter words the game would take for a category, as letter sets.
+  // It asks find() itself, so plurals it forgives are included.
+  function spansRing(cat, letters) {
+    if (cat.span?.size !== cat.all.size) {
+      const sets = new Set();
+      for (const k of cat.all.keys()) for (const w of [k, k + 'S', k + 'ES', k.replace(/S$/, ''), k.replace(/Y$/, 'IES')]) if (w.length === TILES && distinct(w) && find(cat, w)) sets.add(maskOf(w));
+      cat.span = { size: cat.all.size, sets };
+    }
+    return cat.span.sets.has(maskOf(letters));
+  }
+
   /* opts: n questions; level easy|medium|hard; theme name or null;
      letters 'swap' (one new letter a turn) or 'new'; seen, a Set of the answers
-     and '#category' names used lately, which then come up less often. */
+     and '#category' names used lately, which then come up less often; recent, a
+     Set of category names not to ask at all; pangram, true for a round in which
+     exactly one clue has an answer that uses all seven letters. */
   function makeRound(bank, opts, rand) {
-    const { n, level = 'medium', theme = null, letters: mode = 'swap', seen = new Set() } = opts;
+    const { n, level = 'medium', theme = null, letters: mode = 'swap', seen = new Set(), recent = new Set(), pangram = false } = opts;
     const pool = relax => {
       const W = LEVELS[level], out = [], size = {};
       for (const cat of bank.cats) size[cat.theme] = (size[cat.theme] || 0) + 1;
       for (const cat of bank.cats) {
         if (theme && cat.theme !== theme) continue;
+        if (!relax && recent.has(cat.name)) continue;
         const stale = seen.has('#' + cat.name) ? .08 : 1;
         for (const a of cat.asked) {
           let w = W[a.tier][a.key.length - MIN];
@@ -115,19 +131,98 @@
       return null;
     };
 
+    const note = t => { uses.set(t.cat, (uses.get(t.cat) || 0) + 1); kin.set(t.cat.kin, (kin.get(t.cat.kin) || 0) + 1); keys.add(t.key); lastCat = t.cat; };
+    const push = (qs, t, letters, ringer, out) => { note(t); qs.push({ cat: t.cat.name, target: t.key, letters: sorted(letters), ringer, out }); };
+
+    const forward = (T, qs, set, since, gone) => {
+      while (qs.length < n) {
+        const i = qs.length, B = maskOf(set);
+        const step = T.filter(t => free(t) && missing(t.mask, B) === 1 && !(pangram && t.key.length === TILES) && !gone.includes(missingLetter(t.mask, B)));
+        if (!step.length) break;
+        let best = null;
+        for (let k = 0; k < 14; k++) {
+          const t = fair(step), inn = missingLetter(t.mask, B);
+          const outs = [...extras(set, t.key)].filter(c => c !== inn && playable(without(set, c) + inn) && !(pangram && spansRing(t.cat, without(set, c) + inn)));
+          if (!outs.length) continue;
+          // The longer a letter has been on the ring, the likelier it leaves.
+          const out = pick(outs, c => Math.max(.05, i - since.get(c)) ** 2), next = without(set, out) + inn, N = maskOf(next), reach = new Set();
+          for (const u of T) if (free(u) && u.cat !== t.cat && missing(u.mask, N) === 1) { reach.add(u.cat); if (reach.size > 44) break; }
+          const score = Math.min(reach.size, 45) + rand() * 30 - (uses.get(t.cat) ? 25 : 0);
+          if (!best || score > best.score) best = { t, inn, out, next, score };
+        }
+        if (!best) break;
+        set = best.next; since.set(best.inn, i); gone = [best.out, ...gone].slice(0, 2);
+        push(qs, best.t, set, best.inn, best.out);
+      }
+      return qs.length === n;
+    };
+
+    // Pangrams come from the level's own answers; a small theme borrows some
+    // from the next level so that the same few do not keep coming back.
+    const panPool = (T, relax) => {
+      const own = T.filter(t => t.key.length === TILES);
+      if (own.length >= 25 && !relax) return own;
+      const had = new Set(own.map(t => t.key)), more = [];
+      for (const cat of bank.cats) if ((!theme || cat.theme === theme) && (relax || !recent.has(cat.name))) for (const a of cat.asked) if (a.key.length === TILES && a.tier < 2 && !had.has(a.key)) more.push({ cat, key: a.key, mask: a.mask, w: seen.has(a.key) ? .01 : .3 });
+      return own.concat(more);
+    };
+    const onePangram = qs => qs.filter(q => spansRing(bank.cats.find(c => c.name === q.cat), q.letters)).length === 1;
+    // Puts one clue in front of qs[0]: the ring before it had some other letter
+    // in place of the one that has just landed in the center.
+    const back = (T, qs) => {
+      const q = qs[0], keep = without(q.letters, q.ringer), later = qs.slice(0, 3).map(x => x.ringer); let best = null;
+      const pool = T.filter(t => free(t) && t.key.length < TILES && missing(t.mask, maskOf(keep)) <= 1);
+      for (let k = 0; k < 14; k++) {
+        const out = pick([...FILLER], c => q.letters.includes(c) || later.includes(c) || !playable(keep + c) ? 0 : 23 - FILLER.indexOf(c));
+        const ring = keep + out; if (q.letters.includes(out) || later.includes(out) || !playable(ring)) continue;
+        const R = maskOf(ring), L = pool.filter(t => missing(t.mask, R) === 0 && !spansRing(t.cat, ring)); if (!L.length) continue;
+        const t = fair(L), ringer = any([...t.key].filter(c => c !== out)), rest = maskOf(without(ring, ringer)), reach = new Set();
+        for (const u of T) if (u.cat !== t.cat && free(u) && missing(u.mask, rest) <= 1) { reach.add(u.cat); if (reach.size > 44) break; }
+        const score = Math.min(reach.size, 45) + rand() * 30 + (t.mask & bit(out) ? 12 : 0);
+        if (!best || score > best.score) best = { t, ring, ringer, out, score };
+      }
+      if (!best) return false;
+      note(best.t); q.out = best.out;
+      qs.unshift({ cat: best.t.cat.name, target: best.t.key, letters: sorted(best.ring), ringer: best.ringer, out: null });
+      return true;
+    };
+
     for (let attempt = 0; attempt < 120; attempt++) {
       const T = pool(attempt >= 60), qs = [], age = [];
       uses.clear(); kin.clear(); keys.clear(); lastCat = null;
-      const push = (t, letters, ringer, out) => {
-        uses.set(t.cat, (uses.get(t.cat) || 0) + 1); kin.set(t.cat.kin, (kin.get(t.cat.kin) || 0) + 1); keys.add(t.key); lastCat = t.cat;
-        qs.push({ cat: t.cat.name, target: t.key, letters: sorted(letters), ringer, out });
-      };
+
+      if (pangram) {
+        const at = Math.floor(rand() * n), P = panPool(T, attempt >= 60).filter(t => playable(sorted(t.key)));
+        if (!P.length) return null;
+        const p = fair(P), S = sorted(p.key);
+        if (mode === 'new') {
+          uses.set(p.cat, 1); keys.add(p.key);
+          const before = [];
+          while (qs.length < n) {
+            if (qs.length === at) { push(qs, p, S, any(p.key), null); continue; }
+            const L = T.filter(t => free(t) && t.key.length < TILES && (qs.length !== at - 1 || t.cat !== p.cat)), t = L.length && fair(L), s = t && fill(t.key);
+            if (!s || spansRing(t.cat, s)) { if (before.push(1) > 60) break; continue; }
+            push(qs, t, s, any(t.key), null);
+          }
+          if (qs.length === n && onePangram(qs)) return qs;
+          continue;
+        }
+        // Start from the pangram, work back to the first clue, then go forward.
+        push(qs, p, S, any(p.key), null);
+        let ok = true;
+        while (qs.length <= at && ok) ok = back(T, qs);
+        if (!ok) continue;
+        const outs = qs.map(q => q.out).filter(Boolean).reverse().slice(0, 2), since = new Map([...S].map(c => [c, qs.findLastIndex(q => q.ringer === c)]));
+        lastCat = p.cat;
+        if (forward(T, qs, S, since, outs) && onePangram(qs)) return qs;
+        continue;
+      }
 
       if (mode === 'new') {
         while (qs.length < n) {
           const t = fair(T.filter(free)), s = t && fill(t.key);
           if (!s) break;
-          push(t, s, any(t.key), null);
+          push(qs, t, s, any(t.key), null);
         }
         if (qs.length === n) return qs;
         continue;
@@ -136,28 +231,9 @@
       // One new letter a turn: the next answer must need exactly one tile that
       // is not on the ring, and that tile becomes the center letter.
       const first = fair(T.filter(free)); let set = fill(first.key); if (!set) continue;
-      push(first, set, any(first.key), null);
-      const since = new Map([...set].map(c => [c, -Math.floor(rand() * 4)])); let gone = [];
-      while (qs.length < n) {
-        const i = qs.length, B = maskOf(set);
-        const step = T.filter(t => free(t) && missing(t.mask, B) === 1 && !gone.includes(missingLetter(t.mask, B)));
-        if (!step.length) break;
-        let best = null;
-        for (let k = 0; k < 14; k++) {
-          const t = fair(step), inn = missingLetter(t.mask, B);
-          const outs = [...extras(set, t.key)].filter(c => c !== inn && playable(without(set, c) + inn));
-          if (!outs.length) continue;
-          // The longer a letter has been on the ring, the likelier it leaves.
-          const out = pick(outs, c => Math.max(.05, i - since.get(c)) ** 2), next = without(set, out) + inn, N = maskOf(next), reach = new Set();
-          for (const u of T) if (free(u) && u.cat !== t.cat && missing(u.mask, N) === 1) reach.add(u.cat);
-          const score = Math.min(reach.size, 45) + rand() * 30 - (uses.get(t.cat) ? 25 : 0);
-          if (!best || score > best.score) best = { t, inn, out, next, score };
-        }
-        if (!best) break;
-        set = best.next; since.set(best.inn, i); gone = [best.out, ...gone].slice(0, 2);
-        push(best.t, set, best.inn, best.out);
-      }
-      if (qs.length === n) return qs;
+      push(qs, first, set, any(first.key), null);
+      const since = new Map([...set].map(c => [c, -Math.floor(rand() * 4)]));
+      if (forward(T, qs, set, since, [])) return qs;
     }
     return null;
   }
@@ -171,6 +247,11 @@
   }
   const solutions = (cat, letters, center) => cat.asked.filter(a => a.key.includes(center) && fits(a.key, letters));
 
-  const api = { MIN, TILES, norm, maskOf, fits, parse, rng, makeRound, find, solutions };
+  // Everything the game would take, well-known answers first.
+  const accepted = (cat, letters, center) => [...cat.all.values()].filter(a => a.key.length >= MIN && a.key.length <= TILES && a.key.includes(center) && fits(a.key, letters));
+  // One word is the other's plural, so the two count once.
+  const same = (a, b) => a === b || [[a, b], [b, a]].some(([x, y]) => x + 'S' === y || x + 'ES' === y || x.replace(/Y$/, 'IES') === y);
+
+  const api = { MIN, TILES, norm, maskOf, fits, parse, rng, makeRound, find, solutions, accepted, same, spansRing };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);
